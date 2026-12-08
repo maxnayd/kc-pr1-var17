@@ -1,14 +1,52 @@
-# Стартовый сценарий для проверки всех реализованных команд.
-# Этап 1-3: заглушки ls/cd, служебная vfs-info, ошибки.
+# Стартовый сценарий для проверки всех реализованных команд (этапы 1-4).
+# Запуск: python3 src/main.py --vfs examples/vfs/deep.json \
+#             --script scripts/test_all.emu
+
+# служебная команда
 vfs-info
+
+# ls: все режимы
 ls
-ls "my dir" 'a b'
-cd /home/user
-cd "dir with spaces"
+ls -l
+ls -a home/user
+ls home/user/projects/app/README.md
+ls etc tmp
+ls nope
+ls home/user/.hidden/x
+ls -z
 
-# ошибки (строки пропускаются)
-no_such_command
+# cd: абсолютные, относительные, .., -, без аргументов
+cd /home/user/projects
+cd ../docs
+cd -
+cd ../..
+cd
+cd /etc/hosts
+cd no_such_dir
+cd a b
+
+# tree
+cd /home
+tree
+tree -a user
+tree user/docs/cv.txt
+tree no_such_dir
+
+# cal
+cal
+cal 2 2024
+cal 1999
+cal 13 2026
+cal x
+
+# кавычки и ошибки разбора
+cd "/home/user/projects"
+ls "app" 'site'
 ls "unclosed
+no_such_command
 
-vfs-info
+# history
+history 5
+history
+history x
 exit

@@ -60,7 +60,7 @@ class ScriptTest(unittest.TestCase):
         self.assertEqual(count, 2)
         self.assertTrue(any("строке 2" in line for line in out))
         self.assertTrue(any("строке 3" in line for line in out))
-        self.assertIn("cd: аргументы: ['/']", out)
+        self.assertIn("> cd /", out)
 
     def test_exit_stops_script(self):
         """exit завершает сценарий."""
@@ -71,9 +71,9 @@ class ScriptTest(unittest.TestCase):
     def test_echo_shows_input_and_output(self):
         """В диалоге виден и ввод, и вывод."""
         out = []
-        script.run_headless(Shell("> "), ["ls a"], out.append)
-        self.assertEqual(out[0], "> ls a")
-        self.assertEqual(out[1], "ls: аргументы: ['a']")
+        script.run_headless(Shell("> "), ["vfs-info"], out.append)
+        self.assertEqual(out[0], "> vfs-info")
+        self.assertTrue(out[1].startswith("Источник VFS"))
 
     def test_read_missing(self):
         """Отсутствующий файл сценария."""

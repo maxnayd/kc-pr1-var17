@@ -1,4 +1,4 @@
-"""Тесты этапа 1: разбор кавычек, заглушки, exit, GUI."""
+"""Тесты этапа 1: разбор кавычек, ошибки, exit."""
 
 import os
 import sys
@@ -50,15 +50,13 @@ class ParserTest(unittest.TestCase):
 
 
 class ShellTest(unittest.TestCase):
-    """Команды-заглушки и exit."""
+    """Разбор команды, ошибки и exit."""
 
-    def test_stubs(self):
-        """ls и cd выводят имя и аргументы."""
+    def test_quoted_args_reach_command(self):
+        """Аргумент в кавычках остаётся одним аргументом."""
         shell = Shell()
-        self.assertEqual(shell.execute('ls "a b" c').output,
-                         "ls: аргументы: ['a b', 'c']")
-        self.assertEqual(shell.execute("cd /").output,
-                         "cd: аргументы: ['/']")
+        self.assertIn("too many", shell.execute('cd "a b" c').output)
+        self.assertIn("'a b'", shell.execute('ls "a b"').output)
 
     def test_errors(self):
         """Неизвестная команда и ошибка разбора."""

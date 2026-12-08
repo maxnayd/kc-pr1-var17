@@ -123,3 +123,40 @@ def load_vfs(path):
     if not isinstance(root, Directory):
         raise VfsError("корень VFS должен быть каталогом (type 'dir')")
     return Vfs(root, path)
+
+
+NOT_FOUND = "noent"
+NOT_DIR = "notdir"
+
+
+class PathError(VfsError):
+    """Путь не найден (kind=noent) или проходит через файл (notdir)."""
+
+    def __init__(self, kind):
+        """Запомнить вид ошибки."""
+        super().__init__(kind)
+        self.kind = kind
+
+
+def normalize(cwd, path):
+    """Вычислить абсолютный путь (кортеж имён) для path относительно cwd."""
+    parts = [] if path.startswith(SEPARATOR) else list(cwd)
+    for name in path.split(SEPARATOR):
+        if name == "..":
+            if parts:
+                parts.pop()
+        elif name not in ("", "."):
+            parts.append(name)
+    return tuple(parts)
+
+
+def node_at(vfs, parts):
+    """Найти узел по абсолютному пути; ошибки — PathError."""
+    node = vfs.root
+    for name in parts:
+        if not isinstance(node, Directory):
+            raise PathError(NOT_DIR)
+        if name not in node.children:
+            raise PathError(NOT_FOUND)
+        node = node.children[name]
+    return node
