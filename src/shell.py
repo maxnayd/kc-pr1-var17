@@ -4,6 +4,7 @@ from collections import namedtuple
 
 from cmdparser import ParseError, split_line
 from sysinfo import host_name, user_name
+from vfs import Vfs
 
 Result = namedtuple("Result", "output ok")
 
@@ -14,14 +15,16 @@ ROOT_TEXT = "/"
 class Shell:
     """Состояние эмулятора и выполнение команд."""
 
-    def __init__(self, prompt=DEFAULT_PROMPT):
+    def __init__(self, prompt=DEFAULT_PROMPT, vfs=None):
         """Создать эмулятор; prompt может содержать {user}, {host}, {cwd}."""
         self.running = True
         self.prompt_template = prompt
+        self.vfs = vfs if vfs is not None else Vfs()
         self.commands = {
             "ls": self.cmd_ls,
             "cd": self.cmd_cd,
             "exit": self.cmd_exit,
+            "vfs-info": self.cmd_vfs_info,
         }
 
     def prompt(self):
@@ -43,6 +46,14 @@ class Shell:
     def cmd_cd(self, args):
         """Заглушка cd."""
         return self.stub("cd", args)
+
+    def cmd_vfs_info(self, args):
+        """Служебная команда: сведения о загруженной VFS."""
+        dirs, files, total = self.vfs.stats()
+        source = self.vfs.source or "(пустая VFS по умолчанию)"
+        return Result(
+            f"Источник VFS: {source}\n"
+            f"Каталогов: {dirs}, файлов: {files}, байт: {total}", True)
 
     def cmd_exit(self, args):
         """Завершить эмулятор."""

@@ -1,0 +1,31 @@
+{
+  "type": "dir",
+  "children": {
+    "readme.txt": {
+      "type": "file",
+      "content": "Привет, VFS!\n"
+    },
+    "notes.txt": {
+      "type": "file",
+      "content": "первая\nвторая\n"
+    },
+    "logo.bin": {
+      "type": "file",
+      "encoding": "base64",
+      "content": "iVBORw0KGgo="
+    },
+    "docs": {
+      "type": "dir",
+      "children": {
+        "manual.txt": {
+          "type": "file",
+          "content": "manual"
+        }
+      }
+    },
+    "empty": {
+      "type": "dir",
+      "children": {}
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "type": "dir",
+  "children": {
+    "home": {
+      "type": "dir",
+      "children": {
+        "user": {
+          "type": "dir",
+          "children": {
+            "projects": {
+              "type": "dir",
+              "children": {
+                "app": {
+                  "type": "dir",
+                  "children": {
+                    "src": {
+                      "type": "dir",
+                      "children": {
+                        "main.py": {
+                          "type": "file",
+                          "content": "print('hi')\n"
+                        },
+                        "utils": {
+                          "type": "dir",
+                          "children": {}
+                        }
+                      }
+                    },
+                    "README.md": {
+                      "type": "file",
+                      "content": "# app\n"
+                    }
+                  }
+                },
+                "site": {
+                  "type": "dir",
+                  "children": {}
+                }
+              }
+            },
+            "docs": {
+              "type": "dir",
+              "children": {
+                "cv.txt": {
+                  "type": "file",
+                  "content": "cv"
+                }
+              }
+            },
+            ".hidden": {
+              "type": "file",
+              "content": "secret"
+            }
+          }
+        },
+        "guest": {
+          "type": "dir",
+          "children": {}
+        }
+      }
+    },
+    "etc": {
+      "type": "dir",
+      "children": {
+        "hosts": {
+          "type": "file",
+          "content": "127.0.0.1 localhost\n"
+        },
+        "empty_dir": {
+          "type": "dir",
+          "children": {}
+        }
+      }
+    },
+    "tmp": {
+      "type": "dir",
+      "children": {}
+    }
+  }
+}

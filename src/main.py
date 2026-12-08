@@ -7,6 +7,7 @@ import config
 import script
 from gui import App
 from shell import Shell
+from vfs import VfsError, load_vfs
 
 
 def load_script(options):
@@ -26,7 +27,12 @@ def main(argv=None):
     if problem:
         print(f"Ошибка: {problem}", file=sys.stderr)
         return 1
-    shell = Shell(options.prompt)
+    try:
+        vfs = load_vfs(options.vfs) if options.vfs else None
+    except VfsError as err:
+        print(f"Ошибка загрузки VFS: {err}", file=sys.stderr)
+        return 1
+    shell = Shell(options.prompt, vfs)
     banner = config.debug_text(options) if options.debug else ""
     if options.headless:
         if banner:

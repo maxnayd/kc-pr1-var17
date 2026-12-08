@@ -1,0 +1,14 @@
+# Стартовый сценарий для проверки всех реализованных команд.
+# Этап 1-3: заглушки ls/cd, служебная vfs-info, ошибки.
+vfs-info
+ls
+ls "my dir" 'a b'
+cd /home/user
+cd "dir with spaces"
+
+# ошибки (строки пропускаются)
+no_such_command
+ls "unclosed
+
+vfs-info
+exit
