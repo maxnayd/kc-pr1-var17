@@ -5,7 +5,7 @@ from collections import namedtuple
 
 from cmdparser import ParseError, split_line
 from commands_common import CommandError
-from commands_fs import cmd_cd, cmd_ls, cmd_tree
+from commands_fs import cmd_cd, cmd_ls, cmd_rmdir, cmd_tree
 from commands_misc import cmd_cal, cmd_exit, cmd_history, cmd_vfs_info
 from sysinfo import host_name, user_name
 from vfs import Vfs
@@ -17,6 +17,7 @@ COMMANDS = {
     "ls": cmd_ls,
     "cd": cmd_cd,
     "tree": cmd_tree,
+    "rmdir": cmd_rmdir,
     "cal": cmd_cal,
     "history": cmd_history,
     "vfs-info": cmd_vfs_info,

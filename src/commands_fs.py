@@ -3,11 +3,13 @@
 from commands_common import (
     CommandError, require_dir, resolve, split_options,
 )
-from vfs import Directory
+from commands_common import REASONS
+from vfs import PathError, remove_dir, Directory
 
 LS_TEMPLATE = "ls: cannot access '{path}': {reason}"
 CD_TEMPLATE = "cd: {path}: {reason}"
 TREE_TEMPLATE = "tree: '{path}': {reason}"
+RMDIR_TEMPLATE = "rmdir: failed to remove '{path}': {reason}"
 ROOT = "/"
 PREVIOUS = "-"
 MAX_CD_ARGS = 1
@@ -124,3 +126,43 @@ def cmd_tree(shell, args):
     summary = (f"{plural(dirs, 'directory', 'directories')}, "
                f"{plural(files, 'file', 'files')}")
     return "\n".join([path] + lines + ["", summary]), True
+
+
+def is_busy(shell, parts):
+    """Корень, текущий каталог и его предки удалять нельзя."""
+    return not parts or shell.cwd[:len(parts)] == parts
+
+
+def remove_path(shell, parts, text):
+    """Удалить один каталог по абсолютному пути parts."""
+    if is_busy(shell, parts):
+        raise CommandError(
+            RMDIR_TEMPLATE.format(path=text, reason=REASONS["busy"]))
+    try:
+        remove_dir(shell.vfs, parts)
+    except PathError as err:
+        raise CommandError(RMDIR_TEMPLATE.format(
+            path=text, reason=REASONS[err.kind])) from None
+
+
+def rmdir_one(shell, path, with_parents):
+    """Удалить каталог path; при -p — и опустевших родителей."""
+    parts, _ = resolve(shell, path, RMDIR_TEMPLATE)
+    remove_path(shell, parts, path)
+    while with_parents and len(parts) > ONE:
+        parts = parts[:-1]
+        remove_path(shell, parts, "/" + "/".join(parts))
+
+
+def cmd_rmdir(shell, args):
+    """rmdir [-p] каталог...: удалить пустые каталоги (только в памяти)."""
+    flags, paths = split_options(args, "p", "rmdir")
+    if not paths:
+        raise CommandError("rmdir: missing operand")
+    errors = []
+    for path in paths:
+        try:
+            rmdir_one(shell, path, "p" in flags)
+        except CommandError as err:
+            errors.append(str(err))
+    return "\n".join(errors), not errors

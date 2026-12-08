@@ -1,4 +1,4 @@
-# Стартовый сценарий для проверки всех реализованных команд (этапы 1-4).
+# Стартовый сценарий для проверки всех реализованных команд (этапы 1-5).
 # Запуск: python3 src/main.py --vfs examples/vfs/deep.json \
 #             --script scripts/test_all.emu
 
@@ -44,6 +44,24 @@ cd "/home/user/projects"
 ls "app" 'site'
 ls "unclosed
 no_such_command
+
+# rmdir: удаление только в памяти
+cd /
+tree
+rmdir tmp
+rmdir etc/empty_dir
+rmdir -p home/user/projects/app/src/utils
+rmdir etc
+rmdir etc/hosts
+rmdir no_such_dir
+rmdir /
+rmdir
+cd /home/guest
+rmdir .
+rmdir /home/guest
+cd /
+rmdir home/guest
+tree
 
 # history
 history 5

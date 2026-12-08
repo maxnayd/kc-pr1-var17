@@ -5,6 +5,8 @@ from vfs import NOT_DIR, Directory, PathError, node_at, normalize
 REASONS = {
     "noent": "No such file or directory",
     "notdir": "Not a directory",
+    "notempty": "Directory not empty",
+    "busy": "Device or resource busy",
 }
 OPTION_PREFIX = "-"
 END_OF_OPTIONS = "--"

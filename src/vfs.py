@@ -127,6 +127,7 @@ def load_vfs(path):
 
 NOT_FOUND = "noent"
 NOT_DIR = "notdir"
+NOT_EMPTY = "notempty"
 
 
 class PathError(VfsError):
@@ -160,3 +161,13 @@ def node_at(vfs, parts):
             raise PathError(NOT_FOUND)
         node = node.children[name]
     return node
+
+
+def remove_dir(vfs, parts):
+    """Удалить пустой каталог (только в памяти); ошибки — PathError."""
+    node = node_at(vfs, parts)
+    if not isinstance(node, Directory):
+        raise PathError(NOT_DIR)
+    if node.children:
+        raise PathError(NOT_EMPTY)
+    del node_at(vfs, parts[:-1]).children[parts[-1]]
