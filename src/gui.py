@@ -2,10 +2,12 @@
 
 import tkinter as tk
 
+import script
 from sysinfo import window_title
 
 FONT = ("Menlo", 13)
 CLOSE_DELAY_MS = 200
+STEP_DELAY_MS = 400
 BG = "#1e1e1e"
 FG = "#e6e6e6"
 
@@ -13,15 +15,21 @@ FG = "#e6e6e6"
 class App:
     """Окно эмулятора: вывод сверху, строка ввода снизу."""
 
-    def __init__(self, root, shell):
-        """Создать виджеты и привязать обработчики."""
+    def __init__(self, root, shell, banner="", script_lines=()):
+        """Создать виджеты; banner — отладочный текст, затем сценарий."""
         self.root = root
         self.shell = shell
         self.recall = []
         self.recall_pos = 0
+        self.script_errors = 0
+        self.pending = list(script.iter_commands(script_lines))
+        self.has_script = bool(script_lines)
         root.title(window_title())
         self.build_widgets()
         self.show_prompt()
+        if banner:
+            self.write(banner + "\n")
+        root.after(STEP_DELAY_MS, self.script_step)
 
     def build_widgets(self):
         """Создать поле вывода, приглашение и строку ввода."""
@@ -62,6 +70,20 @@ class App:
         self.show_prompt()
         if not self.shell.running:
             self.root.after(CLOSE_DELAY_MS, self.root.destroy)
+        return result
+
+    def script_step(self):
+        """Выполнить очередную строку сценария, имитируя диалог."""
+        if self.pending and self.shell.running:
+            number, line = self.pending.pop(0)
+            result = self.submit(line)
+            if not result.ok:
+                self.script_errors += 1
+                self.write(script.error_note(number, result) + "\n")
+            self.root.after(STEP_DELAY_MS, self.script_step)
+        elif self.has_script and self.shell.running:
+            self.write(script.summary(self.script_errors) + "\n")
+            self.has_script = False
 
     def on_enter(self, _event):
         """Enter: выполнить строку из поля ввода."""
